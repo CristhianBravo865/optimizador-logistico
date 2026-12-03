@@ -9,13 +9,15 @@ function vol = volumenDemanda(dem, horizonte, metodo, n)
 %
 %   Entradas:
 %     dem       : salida de models.modeloDemanda
-%     horizonte : [T0 T1] en días (por ejemplo [91 97] para la semana siguiente)
+%     horizonte : [T0 T1] en días; dura T1 - T0 días. Cada día t ocupa [t-0.5, t+0.5],
+%                 así que los días 91 a 97 (7 días) son [90.5 97.5]
 %     metodo    : "simpson" (por defecto) | "trapecio" | "romberg"
 %     n         : subintervalos para trapecio/Simpson (por defecto 10 por día, par);
 %                 para Romberg es la tolerancia (por defecto 1e-8)
 %
 %   Salidas:
-%     vol : tabla nodo, volumen (unidades en el horizonte) y metodo
+%     vol : tabla nodo, volumen (unidades en todo el horizonte) y metodo;
+%           para comparar con capacidades por día se divide entre T1 - T0
 %
 %   Errores:
 %     models:horizonteInvalido   horizonte no es [T0 T1] con T1 > T0

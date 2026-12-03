@@ -39,18 +39,25 @@ classdef TestModeloDemanda < matlab.unittest.TestCase
         end
 
         function volumenIgualAIntegralDeMatlab(tc)
-            vol = models.volumenDemanda(tc.Dem, [91 97], "simpson");
+            vol = models.volumenDemanda(tc.Dem, [90.5 97.5], "simpson");
             for i = 1:numel(tc.Dem)
-                ref = integral(@(t) max(tc.Dem(i).ajuste.f(t), 0), 91, 97);
+                ref = integral(@(t) max(tc.Dem(i).ajuste.f(t), 0), 90.5, 97.5);
                 tc.verifyEqual(vol.volumen(i), ref, 'RelTol', 1e-6);
             end
         end
 
+        function semanaEquivaleALaSumaDiaria(tc)
+            % Días 91 a 97: el volumen integrado se parece a sumar los 7 días
+            vol = models.volumenDemanda(tc.Dem, [90.5 97.5]);
+            suma = arrayfun(@(d) sum(max(d.ajuste.f(91:97), 0)), tc.Dem(:));
+            tc.verifyEqual(vol.volumen, suma, 'RelTol', 1e-3);
+        end
+
         function metodosCoinciden(tc)
             % Semana siguiente: todas las curvas son positivas (función suave)
-            vs = models.volumenDemanda(tc.Dem, [91 97], "simpson", 60);
-            vr = models.volumenDemanda(tc.Dem, [91 97], "romberg", 1e-7);
-            vt = models.volumenDemanda(tc.Dem, [91 97], "trapecio", 600);
+            vs = models.volumenDemanda(tc.Dem, [90.5 97.5], "simpson", 70);
+            vr = models.volumenDemanda(tc.Dem, [90.5 97.5], "romberg", 1e-7);
+            vt = models.volumenDemanda(tc.Dem, [90.5 97.5], "trapecio", 700);
             tc.verifyEqual(vs.volumen, vr.volumen, 'RelTol', 1e-7);
             tc.verifyEqual(vt.volumen, vr.volumen, 'RelTol', 1e-5);
         end
@@ -70,15 +77,15 @@ classdef TestModeloDemanda < matlab.unittest.TestCase
 
         function datosCompletosVsConVacios(tc)
             demC = models.modeloDemanda(tc.Info.completa, "cuad_estacional");
-            vC = models.volumenDemanda(demC, [91 97]);
-            vV = models.volumenDemanda(tc.Dem, [91 97]);
+            vC = models.volumenDemanda(demC, [90.5 97.5]);
+            vV = models.volumenDemanda(tc.Dem, [90.5 97.5]);
             cambio = abs(vV.volumen - vC.volumen) ./ vC.volumen;
             tc.verifyLessThan(max(cambio), 0.05);   % el 20% de vacíos cambia el volumen menos de 5%
         end
 
         function horizonteInvalido(tc)
             tc.verifyError(@() models.volumenDemanda(tc.Dem, [97 91]), 'models:horizonteInvalido');
-            tc.verifyError(@() models.volumenDemanda(tc.Dem, [91 97], "gauss"), 'models:metodoInvalido');
+            tc.verifyError(@() models.volumenDemanda(tc.Dem, [90.5 97.5], "gauss"), 'models:metodoInvalido');
         end
     end
 end

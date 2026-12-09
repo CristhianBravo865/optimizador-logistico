@@ -57,7 +57,7 @@ nR = size(pares, 1);
 [~, io] = ismember(pares(:, 1), id);
 [~, id2] = ismember(pares(:, 2), id);
 distancia_km = round(hypot(x(io) - x(id2), y(io) - y(id2)) * 1.25, 1);   % 25% más que la línea recta
-capacidad    = round(200 + 400 * rand(nR, 1));
+capacidad    = round(60 + 120 * rand(nR, 1));          % unidades por día
 costo_unit   = round(0.05 + 0.10 * rand(nR, 1), 3);
 rutas = table(pares(:, 1), pares(:, 2), distancia_km, capacidad, costo_unit, ...
     'VariableNames', ["origen", "destino", "distancia_km", "capacidad", "costo_unit"]);

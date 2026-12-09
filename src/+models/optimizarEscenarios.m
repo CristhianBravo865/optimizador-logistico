@@ -17,6 +17,7 @@ function [esc, rec] = optimizarEscenarios(red, volDiario, opciones)
 %       principal   : crecimiento con el que se comparan ampliación y cierres (por defecto el mayor)
 %       ampliacion  : factor para la capacidad de la ruta más saturada (por defecto 1.5)
 %       cierres     : true para evaluar el cierre de cada ruta (por defecto true)
+%       rutaAmpliar : ruta "origen-destino" a ampliar; vacío = la más saturada (por defecto)
 %
 %   Salidas:
 %     esc : tabla escenario, tipo, crecimiento_pct, costo_diario, saturacion_max,
@@ -26,7 +27,8 @@ function [esc, rec] = optimizarEscenarios(red, volDiario, opciones)
 %   Complejidad: O(escenarios * iteraciones * n^2)
 
 if nargin < 3, opciones = struct(); end
-op = struct('crecimiento', [0 10 20 30 40 50], 'principal', [], 'ampliacion', 1.5, 'cierres', true);
+op = struct('crecimiento', [0 10 20 30 40 50], 'principal', [], 'ampliacion', 1.5, 'cierres', true, ...
+    'rutaAmpliar', "");
 for c = string(fieldnames(opciones))'
     op.(c) = opciones.(c);
 end
@@ -45,8 +47,15 @@ F = red.flujos(numerics.gaussSeidel(L, red.fuentes(v)).x);
 [~, kCritica] = max(F.saturacion);
 nombres = red.nombresRutas();
 rutaCritica = nombres(kCritica);
-filas(end+1, :) = evaluar(red.conCapacidad(kCritica, op.ampliacion), volDiario, ...
-    sprintf('Ampliar %s x%.2g (+%g%%)', rutaCritica, op.ampliacion, op.principal), "ampliacion", op.principal);
+kAmpliar = kCritica;
+if strlength(string(op.rutaAmpliar)) > 0
+    kAmpliar = find(nombres == string(op.rutaAmpliar), 1);
+    if isempty(kAmpliar)
+        error('models:rutaDesconocida', 'La ruta %s no existe.', string(op.rutaAmpliar));
+    end
+end
+filas(end+1, :) = evaluar(red.conCapacidad(kAmpliar, op.ampliacion), volDiario, ...
+    sprintf('Ampliar %s x%.2g (+%g%%)', nombres(kAmpliar), op.ampliacion, op.principal), "ampliacion", op.principal);
 
 if op.cierres
     for k = 1:height(red.Rutas)
@@ -75,9 +84,10 @@ else
     [~, i] = min(factibles.costo_diario);
     rec.mejor = factibles(i, :);
     rec.ahorro = base.costo_diario - rec.mejor.costo_diario;
-    rec.texto = sprintf(['Con +%g%% de demanda conviene: %s. Costo %.1f por día ' ...
-        '(%+.1f frente a no hacer nada), saturación máxima %.0f%%.'], op.principal, ...
-        rec.mejor.escenario, rec.mejor.costo_diario, -rec.ahorro, 100 * rec.mejor.saturacion_max);
+    if rec.ahorro >= 0, comparacion = 'menos'; else, comparacion = 'más'; end
+    rec.texto = sprintf(['Con +%g%% de demanda conviene: %s. Cuesta S/ %.1f por día, S/ %.1f %s ' ...
+        'que dejar la red como está, y la ruta más cargada queda al %.0f%%.'], op.principal, ...
+        rec.mejor.escenario, rec.mejor.costo_diario, abs(rec.ahorro), comparacion, 100 * rec.mejor.saturacion_max);
 end
 end
 

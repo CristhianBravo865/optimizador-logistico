@@ -51,4 +51,4 @@ optimizador-logistico/
 
 ## Estado
 
-En desarrollo. La forma de trabajo con ramas y commits está en [docs/GUIA-DE-TRABAJO.md](docs/GUIA-DE-TRABAJO.md).
+Versión 1.0 terminada (88 pruebas automáticas en verde). La forma de trabajo con ramas y commits está en [docs/GUIA-DE-TRABAJO.md](docs/GUIA-DE-TRABAJO.md).

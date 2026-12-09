@@ -1,1 +1,11 @@
 id,nombre,tipo,oferta,x,y
+A1,Almacén Central,almacen,1200,0,0
+A2,Almacén Norte,almacen,800,12,24
+T1,Tienda Centro,venta,0,3,5
+T2,Tienda Mercado,venta,0,-4,7
+T3,Tienda Sur,venta,0,2,-8
+T4,Tienda Este,venta,0,9,-3
+T5,Tienda Oeste,venta,0,-9,2
+T6,Tienda Parque,venta,0,6,12
+T7,Tienda Norte,venta,0,14,18
+T8,Tienda Aeropuerto,venta,0,20,30
